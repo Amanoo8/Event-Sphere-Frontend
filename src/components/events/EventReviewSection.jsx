@@ -82,7 +82,7 @@ export default function EventReviewSection({ reviews, rating, numReviews }) {
 
             {/* Reviews List */}
             <div className="space-y-4">
-                {reviews.length === 0 ? (
+                {reviews?.length === 0 ? (
                     <div className="text-center py-8 text-stone-500 space-y-2">
                         <MessageSquare className="w-8 h-8 text-stone-300 mx-auto" />
                         <p className="text-sm font-medium">No reviews written yet</p>
@@ -90,7 +90,7 @@ export default function EventReviewSection({ reviews, rating, numReviews }) {
                             Be the first to share your thoughts!
                         </p>
                     </div>
-                ) : reviews.map((rev) => (
+                ) : reviews?.map((rev) => (
                     <div key={rev.id || rev._id} className="p-4 rounded-2xl bg-white border border-[#F0ECE2] space-y-2.5">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2.5">
