@@ -5,12 +5,16 @@ export function useEventFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const isPaidParam = searchParams.get("isPaid");
-   const filters = useMemo(() => {
+  const filters = useMemo(() => {
     return {
       format: searchParams.get("format") || "",
       isPaid:
         isPaidParam === "true" ? true : isPaidParam === "false" ? false : "",
       category: searchParams.get("category") || "",
+      search: searchParams.get("search") || "",
+      city: searchParams.get("city") || "All",
+      sort: searchParams.get("sort") || "startDate",
+      order: searchParams.get("order") || "asc"
     };
   }, [searchParams]);
 
@@ -36,8 +40,20 @@ export function useEventFilters() {
     if (filters.isPaid !== "") {
       params.set("isPaid", String(filters.isPaid));
     }
-      if (filters.category) {
+    if (filters.category) {
       params.set("category", String(filters.category));
+    }
+    if (filters.search) {
+      params.set("search", String(filters.search));
+    }
+    if (filters.city) {
+      params.set("city", String(filters.city));
+    }
+    if (filters.sort) {
+      params.set("sort", String(filters.sort));
+    }
+    if (filters.order) {
+      params.set("order", String(filters.order));
     }
     return params.toString();
   }
