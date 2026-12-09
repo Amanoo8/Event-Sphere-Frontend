@@ -2,6 +2,7 @@ import Skeleton from '@/components/common/Skeleton';
 import EventCard from '@/components/events/EventCard';
 import {EventFilterBar} from '@/components/events/EventFilterBar';
 import { useEventFilters } from "@/hooks/useEventFilters";
+import { Search } from "lucide-react";
 import api from '@/lib/axios';
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -81,10 +82,18 @@ export default function ExplorePage() {
       {/* Results Header with Active Filter Tags */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-stone-500 pt-2 border-b border-[#EBE8DF] pb-3">
         <div className="flex items-center gap-2 flex-wrap">
-          <span>
-            Showing <strong className="text-stone-800">{events.length}</strong>{" "}
-            events of {pagination.total}
-          </span>
+         {events.length ? (
+            <span>
+              Showing{" "}
+              <strong className="text-stone-800">{events.length}</strong> events
+              of {pagination.total}
+            </span>
+          ) : (
+            <span>
+              Showing{" "}
+              <strong className="text-stone-800">{events.length}</strong> events
+            </span>
+          )}
 
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-[#C2410C] border border-orange-200">
             <span>📍</span>
@@ -119,6 +128,20 @@ export default function ExplorePage() {
             {[...Array(8)].map((_, i) => (
               <Skeleton key={i} />
             ))}
+          </div>) : events.length === 0 ? (
+          <div className="bg-white rounded-3xl border border-[#EBE8DF] p-12 text-center max-w-lg mx-auto space-y-4 shadow-subtle">
+            <div className="w-14 h-14 bg-stone-100 rounded-2xl flex items-center justify-center mx-auto text-stone-400">
+              <Search className="w-6 h-6" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="font-bold text-base text-stone-900">
+                No events matched your criteria
+              </h3>
+              <p className="text-xs text-stone-500">
+                Try adjusting your search terms, changing the city filter, or
+                broadening the date range.
+              </p>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
