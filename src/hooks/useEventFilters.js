@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router";
 
 export function useEventFilters() {
@@ -77,9 +77,9 @@ export function useEventFilters() {
     );
   }, [filters]);
 
-  function resetFilters(){
-    setSearchParams(new URLSearchParams())
-  }
+  const resetFilters = useCallback(() => {
+    setSearchParams(new URLSearchParams());
+  }, [setSearchParams]);
 
   return {
     apiQueryString,
@@ -87,6 +87,6 @@ export function useEventFilters() {
     searchParams,
     filters,
     hasActiveFilters,
-    resetFilters
+    resetFilters,
   };
 }
