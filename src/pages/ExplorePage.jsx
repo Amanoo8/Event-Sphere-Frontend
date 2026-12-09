@@ -2,7 +2,7 @@ import Skeleton from '@/components/common/Skeleton';
 import EventCard from '@/components/events/EventCard';
 import {EventFilterBar} from '@/components/events/EventFilterBar';
 import { useEventFilters } from "@/hooks/useEventFilters";
-import { Search } from "lucide-react";
+import { Calendar, MapPin, Search, Tag, X } from "lucide-react";
 import api from '@/lib/axios';
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -17,7 +17,7 @@ export default function ExplorePage() {
     hasMore: false,
   });
   
-  const { filters, apiQueryString } = useEventFilters();
+  const { filters, apiQueryString, updateParams } = useEventFilters();
   const activeRequestId = useRef(0);
   async function fetchEvents(page = 1, append = false) {
     const thisRequestId = ++activeRequestId.current;
@@ -95,29 +95,50 @@ export default function ExplorePage() {
             </span>
           )}
 
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-[#C2410C] border border-orange-200">
-            <span>📍</span>
-            <span>City: Bengaluru</span>
-            <button
-              type="button"
-              className="hover:text-rose-700 ml-0.5 cursor-pointer"
-              aria-label="Remove city filter"
-            >
-              ✕
-            </button>
-          </span>
+         {filters.city !== "All" && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-[#C2410C] border border-orange-200">
+              <MapPin className="w-3.5 h-3.5" />
+              <span>City: {filters.city}</span>
+              <X
+                onClick={(e) => {
+                  e.stopPropagation();
+                  updateParams({ city: "" });
+                }}
+                className="hover:text-rose-700 ml-0.5 cursor-pointer w-3.5 h-3.5"
+              />
+            </span>
+          )}
 
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-800 border border-stone-200">
-            <span className="text-[#E65100]">🏷️</span>
-            <span>Category: Technology & AI</span>
-            <button
-              type="button"
-              className="hover:text-rose-700 ml-0.5 cursor-pointer"
-              aria-label="Remove category filter"
-            >
-              ✕
-            </button>
-          </span>
+          {filters.category && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-800 border border-stone-200">
+              <Tag className="w-3.5 h-3.5 text-[#E65100]" />
+              <span>Category: {filters.category}</span>
+              <X
+                onClick={(e) => {
+                  e.stopPropagation();
+                  updateParams({ category: "" });
+                }}
+                className="hover:text-rose-700 ml-0.5 cursor-pointer w-3.5 h-3.5"
+              />
+            </span>
+          )}
+
+          {filters.startDate && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-[#C2410C] border border-orange-200">
+              <Calendar className="w-3.5 h-3.5 text-[#E65100]" />
+              <span>
+                Dates: {filters.startDate} 
+                {filters.startDate !== filters.endDate ? ` to ${filters.endDate}` : ""}
+              </span>
+              <X
+                onClick={(e) => {
+                  e.stopPropagation();
+                  updateParams({ startDate: "" , endDate: "" });
+                }}
+                className="hover:text-rose-700 ml-0.5 cursor-pointer w-3.5 h-3.5"
+              />
+            </span>
+          )}
         </div>
       </div>
 
