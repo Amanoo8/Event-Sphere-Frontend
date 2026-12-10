@@ -9,6 +9,7 @@ import { Toaster } from 'sonner'
 import FavouritesPage from './pages/FavouritesPage'
 import ExplorePage from './pages/ExplorePage'
 import ProfilePage from './pages/ProfilePage'
+import DashboardPage from './pages/DashboardPage'
 
 function App() {
 
@@ -30,6 +31,7 @@ function App() {
           <Route path='/favourites' element={<FavouritesPage />} />
           <Route path='/explore' element={<ExplorePage />} />
           <Route path='/profile' element={<ProfilePage />} />
+          <Route path='/dashboard' element={<DashboardPage />} />
           <Route path='*' element={<NotFound />} />
         </Routes>
       </div>
