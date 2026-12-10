@@ -1,7 +1,64 @@
-import { Sparkle, SparkleIcon, Sparkles } from "lucide-react";
+
+import api from "@/lib/axios";
+import {
+  Building,
+  Calendar,
+  MapPin,
+  Shield,
+  ShieldCheck,
+  Sparkle,
+  SparkleIcon,
+  Sparkles,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 export default function ProfilePage() {
+  const [profileData, setProfileData] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  async function loadProfile() {
+    setIsLoading(true);
+    try {
+      const { data } = await api.get("/api/dummy/auth/me");
+      console.log(data);
+      setProfileData(data);
+    } catch (error) {}
+    setIsLoading(false);
+  }
+
+  useEffect(() => {
+    loadProfile();
+  }, []);
+
+  if (isLoading || !profileData) {
+    return (
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8 animate-pulse">
+        <div className="h-64 bg-stone-200/70 rounded-3xl" />
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="h-32 bg-stone-200/70 rounded-2xl" />
+          <div className="h-32 bg-stone-200/70 rounded-2xl" />
+          <div className="h-32 bg-stone-200/70 rounded-2xl" />
+          <div className="h-32 bg-stone-200/70 rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
+
+  const {
+    name,
+    email,
+    avatar,
+    city,
+    bio,
+    createdAt,
+    organization,
+    organizerRating,
+    _id,
+    phone,
+    role,
+    totalOrganizerReviews,
+  } = profileData;
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 pb-28">
       {/* Profile Hero Header Card */}
@@ -11,7 +68,7 @@ export default function ProfilePage() {
           <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#FAF9F5_1px,transparent_1px)] bg-size-[16px_16px]" />
           <div className="absolute top-4 right-4 flex items-center gap-2">
             <span className="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-white text-[11px] font-medium border border-white/15 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" /> Verified EventSphere Dossier
+              <Sparkles className="w-3.5 h-3.5" /> Verified Profile
             </span>
           </div>
         </div>
@@ -23,8 +80,8 @@ export default function ProfilePage() {
             <div className="flex flex-col sm:flex-row items-start sm:items-end gap-5">
               <div className="relative">
                 <img
-                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
-                  alt="Rohit Verma"
+                  src={avatar}
+                  alt={name}
                   className="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl object-cover border-4 border-white shadow-float bg-[#FAF9F5]"
                 />
                 <span className="absolute bottom-2 right-2 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white ring-2 ring-emerald-400/20" />
@@ -33,22 +90,32 @@ export default function ProfilePage() {
               <div className="space-y-1.5 pb-1">
                 <div className="flex items-center gap-3 flex-wrap">
                   <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111] tracking-tight">
-                    Rohit Verma
+                    {name}
                   </h1>
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap bg-[#EBF3ED] text-[#245436] border border-[#CFE2D4] text-xs px-2.5 py-1 rounded-full font-semibold">
-                    Community Organizer
-                  </span>
+                  <Badge
+                    className={"select-none"}
+                    variant={role === "admin" ? "amber" : "forest"}
+                  >
+                    {role === "admin" ? (
+                      <>
+                        <ShieldCheck className="w-3.5 h-3.5 mr-2" /> Admin
+                        Moderator
+                      </>
+                    ) : (
+                      "Community Organizer"
+                    )}
+                  </Badge>
                 </div>
 
                 <div className="flex items-center gap-4 text-xs text-stone-500 flex-wrap">
                   <span className="flex items-center gap-1 text-stone-700 font-medium">
-                    <span>🏢</span> React India Guild
+                    <Building className="w-3.5 h-3.5" /> {organization}
                   </span>
                   <span className="flex items-center gap-1">
-                    <span>📍</span> Bengaluru, India
+                    <MapPin className="w-3.5 h-3.5" /> {city}
                   </span>
                   <span className="flex items-center gap-1">
-                    <span>📅</span> Member since Oct 2025
+                    <Calendar className="w-3.5 h-3.5" /> Member since Oct 2025
                   </span>
                 </div>
               </div>
