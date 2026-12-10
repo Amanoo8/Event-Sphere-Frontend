@@ -1,21 +1,36 @@
 
+import { Badge } from "@/components/ui/badge";
 import api from "@/lib/axios";
+import { format } from "date-fns";
 import {
+  Bookmark,
   Building,
   Calendar,
+  Edit3,
+  Mail,
   MapPin,
-  Shield,
+  Phone,
+  Share2,
   ShieldCheck,
-  Sparkle,
-  SparkleIcon,
   Sparkles,
+  Star,
+  Ticket,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import { Link } from "react-router";
 
 export default function ProfilePage() {
   const [profileData, setProfileData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const bookmarks = useSelector((state) => state.favourites.items);
+  const [events, setEvents] = useState([]);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    total: 0,
+    hasMore: false,
+  });
+  const [registrations, setRegistrations] = useState([]);
 
   async function loadProfile() {
     setIsLoading(true);
@@ -26,9 +41,25 @@ export default function ProfilePage() {
     } catch (error) {}
     setIsLoading(false);
   }
+  async function getEvents() {
+    try {
+      const { data, pagination } = await api.get("/api/dummy/events");
+      setEvents(data);
+      setPagination(pagination);
+    } catch (error) {}
+  }
+
+  async function getRegistrations() {
+    try {
+      const { data } = await api.get("/api/dummy/registrations/my");
+      setRegistrations(data);
+    } catch (error) {}
+  }
 
   useEffect(() => {
     loadProfile();
+    getEvents();
+    getRegistrations();
   }, []);
 
   if (isLoading || !profileData) {
@@ -77,7 +108,7 @@ export default function ProfilePage() {
         <div className="px-6 sm:px-10 pb-8 pt-0 relative">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 -mt-16 sm:-mt-20">
             {/* Avatar & Identifiers */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-end gap-5">
+            <div className="flex flex-col lg:flex-row items-start lg:items-end gap-5">
               <div className="relative">
                 <img
                   src={avatar}
@@ -115,7 +146,8 @@ export default function ProfilePage() {
                     <MapPin className="w-3.5 h-3.5" /> {city}
                   </span>
                   <span className="flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5" /> Member since Oct 2025
+                    <Calendar className="w-3.5 h-3.5" /> Member since{" "}
+                    {format(new Date(createdAt), "MMM yyyy")}
                   </span>
                 </div>
               </div>
@@ -127,7 +159,7 @@ export default function ProfilePage() {
                 type="button"
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 border border-[#DDD9CE] bg-white hover:bg-stone-50 text-stone-700"
               >
-                <span>🔗</span>
+                <Share2 className="w-3.5 h-3.5" />
                 <span>Share</span>
               </button>
 
@@ -135,7 +167,7 @@ export default function ProfilePage() {
                 type="button"
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#E65100] text-white hover:bg-[#D84315] shadow-sm"
               >
-                <span>✏️</span>
+                <Edit3 className="w-3.5 h-3.5" />
                 <span>Edit Profile</span>
               </button>
             </div>
@@ -144,25 +176,25 @@ export default function ProfilePage() {
           {/* Bio Section */}
           <div className="mt-6 pt-6 border-t border-[#F2EFE8] max-w-3xl">
             <p className="text-sm text-stone-700 leading-relaxed font-normal">
-              Cultural patron, tech visionary, and community builder
-              collaborating on forward-thinking gatherings and open-source
-              frontend initiatives across South Asia.
+              {bio}
             </p>
 
             <div className="mt-4 flex items-center gap-6 text-xs text-stone-500 flex-wrap">
               <span className="flex items-center gap-1.5">
-                <span>✉️</span>
-                <span className="font-mono">rohit.verma@gmail.com</span>
+                <Mail className="w-3.5 h-3.5" />
+                <span className="font-mono">{email}</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <span>📞</span>
-                <span>+91 98765 43210</span>
+               <Phone className="w-3.5 h-3.5" />
+                <span>{phone}</span>
               </span>
-              <span className="flex items-center gap-1 text-amber-700 font-semibold bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                <span className="text-amber-500">⭐</span>
-                <span>4.9 Organizer Rating</span>
-                <span className="text-stone-400 font-normal">(12 reviews)</span>
-              </span>
+              <Badge size="md" variant={"amber"} className={"flex gap-1.5"}>
+                <Star className="fill-amber-500 text-amber-500 w-3.5 h-3.5" />
+                <span>{organizerRating} Organizer Rating</span>
+                <span className="text-stone-400 font-normal">
+                  ({totalOrganizerReviews} reviews)
+                </span>
+              </Badge>
             </div>
           </div>
         </div>
@@ -172,10 +204,12 @@ export default function ProfilePage() {
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
         <div className="bg-white rounded-2xl border border-[#EBE8DF] p-5 shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-orange-50 text-[#E65100] flex items-center justify-center shrink-0 border border-orange-100 text-xl">
-            📅
+            <Calendar />
           </div>
           <div>
-            <p className="text-2xl font-extrabold text-[#111]">3</p>
+           <p className="text-2xl font-extrabold text-[#111]">
+              {pagination.total}
+            </p>
             <p className="text-xs text-stone-500 font-medium">
               Gatherings Hosted
             </p>
@@ -184,10 +218,12 @@ export default function ProfilePage() {
 
         <div className="bg-white rounded-2xl border border-[#EBE8DF] p-5 shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 border border-amber-100 text-xl">
-            🔖
+            <Bookmark />
           </div>
           <div>
-            <p className="text-2xl font-extrabold text-[#111]">3</p>
+            <p className="text-2xl font-extrabold text-[#111]">
+              {bookmarks.length}
+            </p>
             <p className="text-xs text-stone-500 font-medium">
               Saved Bookmarks
             </p>
@@ -196,17 +232,17 @@ export default function ProfilePage() {
 
         <div className="bg-white rounded-2xl border border-[#EBE8DF] p-5 shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100 text-xl">
-            🎟️
+            <Ticket />
           </div>
           <div>
-            <p className="text-2xl font-extrabold text-[#111]">3</p>
+            <p className="text-2xl font-extrabold text-[#111]">{registrations.length}</p>
             <p className="text-xs text-stone-500 font-medium">Digital Passes</p>
           </div>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#EBE8DF] p-5 shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0 border border-sky-100 text-xl">
-            🛡️
+            <ShieldCheck />
           </div>
           <div>
             <p className="text-2xl font-extrabold text-[#111]">100%</p>
